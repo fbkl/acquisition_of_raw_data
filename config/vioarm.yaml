@@ -2,9 +2,12 @@ vio_nodes:
 
   #  - roslaunch vio_launch namespaced.launch         machine:=rpi5-ubuntu camera:=radius_r a_UNIT::::::::::{UNIT} A_MACHINE::::{MACHINE} visualize:=false
   - roslaunch vio_launch namespaced.launch         machine:={MACHINE}      camera:={UNIT} visualize:=false
-  - roslaunch ar_test calibrate_camera_positions.launch  camera_name:={UNIT} machine:={MACHINE}
+    ##ATTENTION: when you change the room you will need to update the bundle definitions you are using!
+  - roslaunch ar_test calibrate_camera_positions.launch  camera_name:={UNIT} machine:={MACHINE} bundle_files:=package://ar_test/bundles/room_vicon.xml
   - roslaunch ar_test calibrate_marker.launch  camera_name:={UNIT}
   - roslaunch vio_launch common_frames.launch
+    ### we are running also the 
+  - roslaunch ar_test logo_localizer_room.launch camera_name:=link_5 machine:=silver
     #- rosrun tf static_transform_broadcaster 0 0 0 0 0 0 imu/torso imu/humerus 100
     #- roslaunch vio_launch namespaced_rovioli.launch machine:=rpi5-ubuntu camera:=radius_r 
     #- roslaunch vio_launch namespaced_rovioli.launch machine:=silver      camera:=torso 

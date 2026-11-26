@@ -86,7 +86,7 @@ class MultiServiceCaller:
         Calls multiple services in parallel (non-blocking)
 
     """
-    def __init__(self, list_services_, srvMsgType = Empty(), srvMsgTypeResponse = EmptyResponse(), wait_to_start=False, wait_for_responses = False, timeout=rospy.Duration(1)):
+    def __init__(self, list_services_, srvMsgType = Empty(), srvMsgTypeResponse = EmptyResponse(), wait_to_start=False, wait_for_responses = False, timeout=rospy.Duration(60)):
         rospy.logwarn_once("this can be quite slow. also maybe the services are blocking, ..")
         self.list_of_services = {}
         self.error_list =[]
@@ -104,20 +104,16 @@ class MultiServiceCaller:
         if self.wait_to_start: 
             responses = []
             for a_srv_name, (a_srv, a_wait_for_srv )in self.list_of_services.items():
-                try:
-                    rospy.loginfo(f"waiting for service {a_srv_name}")
-                    a_response = a_wait_for_srv()
-                    responses.append((a_srv_name,a_response))
-                except rospy.ServiceException as e:
-                    rospy.logerr(f"failed while waiting for srv?? [{a_srv_name}].")
-                    self.error_list.append(f"Error: {e}")
+                rospy.loginfo(f"waiting for service {a_srv_name}")
+                a_response = a_wait_for_srv()
+                responses.append((a_srv_name,a_response))
             for a_srv_name, a_response in responses:
                 try:
                     if self.wait_for_responses:
                         response_list.append(a_response.result())
                     else:
                         response_list.append(a_response)
-                except rospy.ServiceException as e:
+                except (rospy.ServiceException, rospy.ROSException) as e:
                     rospy.logerr(f"failed while getting response from waiting for srv?? [{a_srv_name}].")
                     self.error_list.append(f"Error: {e}")
         responses = []
